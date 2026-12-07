@@ -1,0 +1,27 @@
+openapi: 3.0.0
+
+info:
+  title: ProfileService API
+  description: API for managing Trail App profiles.
+  version: "1.0.0"
+
+servers:
+  - url: /api
+
+paths:
+  /health:
+    get:
+      operationId: health.check
+      summary: Check that the service is running
+      responses:
+        "200":
+          description: Service is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  service:
+                    type: string
