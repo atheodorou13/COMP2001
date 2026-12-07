@@ -25,3 +25,31 @@ paths:
                     type: string
                   service:
                     type: string
+
+  /auth/check:
+    get:
+      operationId: authentication.check
+      summary: Check your authentication
+      security:
+        - basicAuth: []
+      responses:
+        "200":
+          description: Authentication successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  authenticated:
+                    type: boolean
+        "401":
+          description: Missing or incorrect credentials
+        "503":
+          description: Authentication service unavailable
+
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      x-basicInfoFunc: authentication.basic_auth
