@@ -1,20 +1,17 @@
 openapi: 3.0.0
-
 info:
   title: ProfileService API
   description: API for managing Trail App profiles.
-  version: "1.0.0"
-
+  version: 1.0.0
 servers:
   - url: /api
-
 paths:
   /health:
     get:
       operationId: health.check
       summary: Check that the service is running
       responses:
-        "200":
+        '200':
           description: Service is running
           content:
             application/json:
@@ -25,7 +22,6 @@ paths:
                     type: string
                   service:
                     type: string
-
   /auth/check:
     get:
       operationId: authentication.check
@@ -33,7 +29,7 @@ paths:
       security:
         - basicAuth: []
       responses:
-        "200":
+        '200':
           description: Authentication successful
           content:
             application/json:
@@ -42,11 +38,10 @@ paths:
                 properties:
                   authenticated:
                     type: boolean
-        "401":
+        '401':
           description: Missing or incorrect credentials
-        "503":
+        '503':
           description: Authentication service unavailable
-
   /profiles:
     post:
       operationId: profiles.create_profile
@@ -69,10 +64,10 @@ paths:
                   type: string
                   minLength: 1
                   maxLength: 50
-                  pattern: '\S'
+                  pattern: \S
                   example: CW2_API_Test
       responses:
-        "201":
+        '201':
           description: Profile created successfully
           headers:
             Location:
@@ -83,15 +78,15 @@ paths:
             application/json:
               schema:
                 type: object
-        "400":
+        '400':
           description: Invalid profile information
-        "401":
+        '401':
           description: Missing or incorrect credentials
-        "409":
+        '409':
           description: Account already has a profile or username is taken
-        "415":
+        '415':
           description: Request must use application/json
-        "503":
+        '503':
           description: Authentication or database service unavailable
   /profiles/me:
     get:
@@ -102,25 +97,55 @@ paths:
       security:
         - basicAuth: []
       responses:
-        "200":
+        '200':
           description: Profile retrieved successfully
           content:
             application/json:
               schema:
                 type: object
-        "401":
+        '401':
           description: Missing or incorrect credentials
-        "404":
+        '404':
           description: No profile exists for this account
-        "503":
+        '503':
           description: Authentication or database service unavailable
-
   /profiles/{user_id}:
     get:
       operationId: profiles.read_profile
       tags:
         - Profiles
       summary: Read a profile as its owner or an administrator
+      security:
+        - basicAuth: []
+      responses:
+        '200':
+          description: Profile retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Missing or incorrect credentials
+        '403':
+          description: You cannot access this profile
+        '404':
+          description: Profile not found
+        '503':
+          description: Authentication or database service unavailable
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 2147483647
+    put:
+      operationId: profiles.update_profile
+      tags:
+        - Profiles
+      summary: Replace profile details as owner or administrator
       security:
         - basicAuth: []
       parameters:
@@ -133,21 +158,149 @@ paths:
             minimum: 1
             maximum: 2147483647
       responses:
-        "200":
-          description: Profile retrieved successfully
+        '200':
+          description: Profile updated successfully
           content:
             application/json:
               schema:
                 type: object
-        "401":
+        '400':
+          description: Invalid or incomplete profile information
+        '401':
           description: Missing or incorrect credentials
-        "403":
-          description: You cannot access this profile
-        "404":
+        '403':
+          description: You cannot update this profile
+        '404':
           description: Profile not found
-        "503":
+        '409':
+          description: Username or contact email is already in use
+        '415':
+          description: Request must use application/json
+        '503':
           description: Authentication or database service unavailable
-
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - username
+                - first_name
+                - last_name
+                - about_me
+                - location_id
+                - email
+                - phone_number
+                - height_cm
+                - weight_kg
+                - date_of_birth
+                - unit_preference
+                - activity_time_preference
+              properties:
+                username:
+                  type: string
+                  minLength: 1
+                  maxLength: 50
+                  pattern: \S
+                first_name:
+                  type: string
+                  maxLength: 100
+                  nullable: true
+                last_name:
+                  type: string
+                  maxLength: 100
+                  nullable: true
+                about_me:
+                  type: string
+                  maxLength: 1000
+                  nullable: true
+                location_id:
+                  type: integer
+                  format: int32
+                  minimum: 1
+                  maximum: 2147483647
+                  nullable: true
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+                  nullable: true
+                phone_number:
+                  type: string
+                  maxLength: 25
+                  nullable: true
+                height_cm:
+                  type: number
+                  minimum: 0
+                  exclusiveMinimum: true
+                  maximum: 999.99
+                  nullable: true
+                weight_kg:
+                  type: number
+                  minimum: 0
+                  exclusiveMinimum: true
+                  maximum: 9999.99
+                  nullable: true
+                date_of_birth:
+                  type: string
+                  format: date
+                  nullable: true
+                unit_preference:
+                  type: string
+                  nullable: true
+                  enum:
+                    - Metric
+                    - Imperial
+                    - null
+                activity_time_preference:
+                  type: string
+                  nullable: true
+                  enum:
+                    - Speed
+                    - Pace
+                    - null
+            example:
+              username: Ada Lovelace
+              first_name: Ada
+              last_name: Lovelace
+              about_me: I enjoy walking.
+              location_id: 2
+              email: ada@plymouth.ac.uk
+              phone_number: null
+              height_cm: null
+              weight_kg: null
+              date_of_birth: null
+              unit_preference: Metric
+              activity_time_preference: Pace
+    delete:
+      operationId: profiles.delete_profile
+      tags:
+        - Profiles
+      summary: Delete a profile and associated data as owner or administrator
+      security:
+        - basicAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 2147483647
+      responses:
+        '204':
+          description: Profile and associated data deleted successfully
+        '401':
+          description: Missing or incorrect credentials
+        '403':
+          description: You cannot delete this profile
+        '404':
+          description: Profile not found
+        '503':
+          description: Authentication or database service unavailable
 components:
   securitySchemes:
     basicAuth:
