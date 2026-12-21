@@ -47,9 +47,111 @@ paths:
         "503":
           description: Authentication service unavailable
 
+  /profiles:
+    post:
+      operationId: profiles.create_profile
+      tags:
+        - Profiles
+      summary: Create my profile using only a username
+      security:
+        - basicAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - username
+              properties:
+                username:
+                  type: string
+                  minLength: 1
+                  maxLength: 50
+                  pattern: '\S'
+                  example: CW2_API_Test
+      responses:
+        "201":
+          description: Profile created successfully
+          headers:
+            Location:
+              description: Address of the created profile
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+        "400":
+          description: Invalid profile information
+        "401":
+          description: Missing or incorrect credentials
+        "409":
+          description: Account already has a profile or username is taken
+        "415":
+          description: Request must use application/json
+        "503":
+          description: Authentication or database service unavailable
+  /profiles/me:
+    get:
+      operationId: profiles.read_own_profile
+      tags:
+        - Profiles
+      summary: Read my profile and saved trails
+      security:
+        - basicAuth: []
+      responses:
+        "200":
+          description: Profile retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: Missing or incorrect credentials
+        "404":
+          description: No profile exists for this account
+        "503":
+          description: Authentication or database service unavailable
+
+  /profiles/{user_id}:
+    get:
+      operationId: profiles.read_profile
+      tags:
+        - Profiles
+      summary: Read a profile as its owner or an administrator
+      security:
+        - basicAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 2147483647
+      responses:
+        "200":
+          description: Profile retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: Missing or incorrect credentials
+        "403":
+          description: You cannot access this profile
+        "404":
+          description: Profile not found
+        "503":
+          description: Authentication or database service unavailable
+
 components:
   securitySchemes:
     basicAuth:
       type: http
       scheme: basic
+      description: Use your Authenticator email as the username.
       x-basicInfoFunc: authentication.basic_auth
