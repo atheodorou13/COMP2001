@@ -86,7 +86,14 @@ def _read_profile(cursor, user_id):
         for row in saved_trails
     ]
 
+    profile["statistics"] = {
+        "favourite_activity_count": len(profile["activities"]),
+        "saved_trail_count": len(profile["saved_trails"]),
+    }
+
     return profile
+
+
 
 
 def read_own_profile():
